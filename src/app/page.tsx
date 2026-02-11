@@ -1,65 +1,191 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { useStore } from '@/lib/store';
+import { useEffect } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  TrendingUp,
+  Calendar,
+  Target,
+} from 'lucide-react';
+
+export default function DashboardPage() {
+  const { tasks, loadTasks } = useStore();
+
+  useEffect(() => {
+    loadTasks();
+  }, [loadTasks]);
+
+  const stats = {
+    total: tasks.length,
+    completed: tasks.filter((t) => t.status === 'done').length,
+    inProgress: tasks.filter((t) => t.status === 'in-progress').length,
+    blocked: tasks.filter((t) => t.status === 'blocked').length,
+    dueToday: tasks.filter(
+      (t) =>
+        t.dueDate &&
+        new Date(t.dueDate).toDateString() === new Date().toDateString()
+    ).length,
+    highPriority: tasks.filter((t) => t.priority === 'urgent' || t.priority === 'high')
+      .length,
+  };
+
+  const completionRate =
+    stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="space-y-6">
+      {/* Welcome Section */}
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p className="mt-2 text-gray-600">
+          Welcome back! Here's an overview of your projects and tasks.
+        </p>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Total Tasks */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium text-gray-600">
+                Total Tasks
+              </CardTitle>
+              <Target className="h-5 w-5 text-blue-600" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-gray-900">{stats.total}</div>
+            <p className="mt-1 text-sm text-gray-600">
+              {stats.completed} completed
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Completion Rate */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium text-gray-600">
+                Completion Rate
+              </CardTitle>
+              <TrendingUp className="h-5 w-5 text-green-600" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-gray-900">{completionRate}%</div>
+            <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
+              <div
+                className="h-full rounded-full bg-green-600 transition-all"
+                style={{ width: `${completionRate}%` }}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* In Progress */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium text-gray-600">
+                In Progress
+              </CardTitle>
+              <Clock className="h-5 w-5 text-blue-600" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-gray-900">{stats.inProgress}</div>
+            <p className="mt-1 text-sm text-gray-600">Active tasks</p>
+          </CardContent>
+        </Card>
+
+        {/* Due Today */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium text-gray-600">
+                Due Today
+              </CardTitle>
+              <Calendar className="h-5 w-5 text-orange-600" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-gray-900">{stats.dueToday}</div>
+            <p className="mt-1 text-sm text-gray-600">Tasks due</p>
+          </CardContent>
+        </Card>
+
+        {/* High Priority */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium text-gray-600">
+                High Priority
+              </CardTitle>
+              <AlertCircle className="h-5 w-5 text-red-600" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-gray-900">{stats.highPriority}</div>
+            <p className="mt-1 text-sm text-gray-600">Urgent tasks</p>
+          </CardContent>
+        </Card>
+
+        {/* Completed */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium text-gray-600">
+                Completed
+              </CardTitle>
+              <CheckCircle2 className="h-5 w-5 text-green-600" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-gray-900">{stats.completed}</div>
+            <p className="mt-1 text-sm text-gray-600">Tasks done</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Activity */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {tasks.slice(0, 5).map((task) => (
+              <div
+                key={task.id}
+                className="flex items-center justify-between border-b border-gray-100 pb-4 last:border-0 last:pb-0"
+              >
+                <div className="flex items-center gap-3">
+                  <CheckCircle2
+                    className={`h-5 w-5 ${
+                      task.status === 'done' ? 'text-green-600' : 'text-gray-400'
+                    }`}
+                  />
+                  <div>
+                    <p className="font-medium text-gray-900">{task.title}</p>
+                    <p className="text-sm text-gray-600 capitalize">{task.status}</p>
+                  </div>
+                </div>
+                <span className="text-sm text-gray-500">
+                  {new Date(task.updatedAt).toLocaleDateString()}
+                </span>
+              </div>
+            ))}
+            {tasks.length === 0 && (
+              <p className="text-center text-gray-500">No tasks yet. Create your first task!</p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
